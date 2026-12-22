@@ -1,36 +1,42 @@
 # Calcolatore della media universitaria
 
-Un semplice programma Python per registrare gli esami universitari, calcolare la **media ponderata sui CFU** e stimare la **base di laurea in centodecimi**.
+Progetto Python per registrare esami universitari, calcolare la **media ponderata sui CFU** e stimare la **base di laurea in centodecimi**. Include una versione da terminale e una con interfaccia grafica Tkinter.
 
-Questo è il mio primo progetto pubblicato su GitHub, sviluppato per esercitarmi con Python e Git.
+Il mio primo progetto pubblicato su GitHub, realizzato per esercitarmi con Python, Git e lo sviluppo di applicazioni.
 
-## Funzionalità (versione 3.0)
+## Funzionalità (versione 4.0)
 
-- Aggiunta di un numero illimitato di esami, con nome, voto e CFU.
-- Controllo dei voti numerici da 18 a 30 e dei CFU positivi.
-- Calcolo della media ponderata e della base di laurea indicativa.
-- Salvataggio automatico degli esami in `esami.json`.
-- Recupero degli esami salvati alla riapertura del programma.
-- Menu testuale per aggiungere esami, visualizzare i risultati e uscire.
+- Inserimento di esami con nome, voto (18-30) e CFU positivi.
+- Calcolo automatico di media ponderata, CFU totali e base di laurea indicativa.
+- Salvataggio e recupero degli esami nel file locale `esami.json`.
+- **Interfaccia grafica (`app.py`)** con campi, tabella e pulsanti per aggiungere ed eliminare esami.
+- **Interfaccia da terminale (`main.py`)** con menu per aggiungere esami e visualizzare la media.
 
 ## Requisiti
 
-- Python 3.
-- Nessuna libreria esterna: il progetto usa solo moduli della libreria standard di Python.
+- Python 3 con supporto Tkinter per l'interfaccia grafica.
+- Nessuna dipendenza Python esterna: si usano moduli della libreria standard.
+- Su macOS, se Python è installato tramite Homebrew e Tkinter manca, installare il pacchetto Tkinter corrispondente alla versione di Python. Per Python 3.15: `brew install python-tk@3.15`.
 
-## Come eseguirlo
+## Come avviare il progetto
 
-1. Scarica o clona il repository `Sergio5114/media`.
-2. Apri un terminale nella cartella del progetto.
-3. Avvia il programma:
+Scarica o clona il repository e apri un terminale nella cartella `media`.
 
-   ```bash
-   python3 main.py
-   ```
+**Applicazione grafica:**
 
-4. Scegli `1` per aggiungere un esame, `2` per vedere la media oppure `3` per uscire.
+```bash
+python3 app.py
+```
 
-## Esempio
+**Versione da terminale:**
+
+```bash
+python3 main.py
+```
+
+Nell'app grafica, inserisci nome, voto e CFU, poi clicca **Aggiungi esame**. Seleziona una riga della tabella per eliminarla con **Elimina esame selezionato**.
+
+## Esempio di calcolo
 
 | Esame | Voto | CFU |
 | --- | ---: | ---: |
@@ -38,25 +44,32 @@ Questo è il mio primo progetto pubblicato su GitHub, sviluppato per esercitarmi
 | Informatica | 30 | 9 |
 | Fisica | 25 | 6 |
 
-Con questi dati, la media ponderata è **28,00/30** e la base indicativa è **102,67/110**.
+**Media ponderata:** 28,00/30  
+**Base di laurea indicativa:** 102,67/110
 
-La formula utilizzata è:
+Formula: `media = somma(voto * CFU) / somma(CFU)`; `base = media * 110 / 30`.
 
-**Media ponderata = somma(voto × CFU) / somma(CFU)**
+La base di laurea è indicativa e non comprende eventuali bonus, punti della prova finale o regole specifiche dell'ateneo. La versione attuale non gestisce il 30 e lode.
 
-**Base indicativa = media ponderata × 110 / 30**
+## File principali
 
-La base di laurea è una stima: non include punti della prova finale o eventuali regole specifiche dell'ateneo. La versione attuale non gestisce il 30 e lode.
+| File | Descrizione |
+| --- | --- |
+| `app.py` | Applicazione grafica Tkinter |
+| `main.py` | Programma da terminale |
+| `README.md` | Documentazione |
+| `.gitignore` | Esclusione dei file locali dal controllo versione |
+| `esami.json` | Dati degli esami creati localmente, non da pubblicare |
 
-## Privacy dei dati
+## Privacy
 
-Gli esami sono salvati localmente nel file `esami.json`. Il file è elencato in `.gitignore` per evitare che venga aggiunto ai nuovi commit Git. Non pubblicare manualmente dati personali.
+Gli esami sono salvati sul dispositivo in `esami.json`. Il file è escluso dai nuovi commit tramite `.gitignore`. Non aggiungere manualmente il file al repository pubblico.
 
-## Possibili sviluppi
+## Prossimi miglioramenti
 
-- Gestione del 30 e lode secondo regole configurabili.
-- Modifica ed eliminazione degli esami.
-- Interfaccia grafica per macOS.
+- Modifica degli esami già registrati.
+- Gestione configurabile del 30 e lode.
+- Distribuzione come applicazione macOS avviabile dal Finder.
 
 ## Autore
 
