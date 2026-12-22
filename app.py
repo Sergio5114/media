@@ -109,23 +109,128 @@ def aggiungi_esame():
 
     nome.focus_set()
 
+def modifica_esame():
+    selezione = tabella.selection()
+
+    if not selezione:
+        messagebox.showwarning(
+            "Attenzione",
+            "Seleziona prima un esame."
+        )
+        return
+
+    indice = int(selezione[0])
+    esame = esami[indice]
+
+    finestra_modifica = tk.Toplevel(finestra)
+    finestra_modifica.title("Modifica esame")
+    finestra_modifica.geometry("420x350")
+    finestra_modifica.resizable(False, False)
+    finestra_modifica.transient(finestra)
+    finestra_modifica.grab_set()
+    finestra_modifica.configure(bg=BLU_NOTTE)
+
+    ttk.Label(
+        finestra_modifica,
+        text="Nome esame"
+    ).pack(pady=5)
+
+    campo_nome = ttk.Entry(finestra_modifica)
+    campo_nome.insert(0, esame["nome"])
+    campo_nome.pack()
+
+    ttk.Label(
+        finestra_modifica,
+        text="Voto"
+    ).pack(pady=5)
+
+    campo_voto = ttk.Entry(finestra_modifica)
+    campo_voto.insert(0, str(esame["voto"]))
+    campo_voto.pack()
+
+    ttk.Label(
+        finestra_modifica,
+        text="CFU"
+    ).pack(pady=5)
+
+    campo_cfu = ttk.Entry(finestra_modifica)
+    campo_cfu.insert(0, str(esame["cfu"]))
+    campo_cfu.pack()
+
+    def salva_modifica():
+        nuovo_nome = campo_nome.get().strip()
+
+        try:
+            nuovo_voto = int(campo_voto.get())
+            nuovi_cfu = int(campo_cfu.get())
+        except ValueError:
+            messagebox.showerror(
+                "Errore",
+                "Voto e CFU devono essere numeri interi."
+            )
+            return
+
+        if not nuovo_nome or not 18 <= nuovo_voto <= 30 or nuovi_cfu <= 0:
+            messagebox.showerror(
+                "Errore",
+                "Controlla nome, voto (18-30) e CFU positivi."
+            )
+            return
+
+        precedente = esami[indice].copy()
+
+        esami[indice] = {
+            "nome": nuovo_nome,
+            "voto": nuovo_voto,
+            "cfu": nuovi_cfu
+        }
+
+        if not salva_esami():
+            esami[indice] = precedente
+            return
+
+        aggiorna_tabella()
+        finestra_modifica.destroy()
+
+    ttk.Button(
+        finestra_modifica,
+        text="Salva modifiche",
+        command=salva_modifica
+    ).pack(pady=15)
 
 def elimina_esame():
     selezione = tabella.selection()
 
     if not selezione:
-        messagebox.showwarning("Attenzione", "Seleziona un esame.")
+        messagebox.showwarning(
+            "Attenzione",
+            "Seleziona un esame da eliminare."
+        )
         return
 
     indice = int(selezione[0])
-    esame = esami.pop(indice)
+    esame = esami[indice]
+
+    conferma = messagebox.askyesno(
+        "Conferma eliminazione",
+        f"Vuoi davvero eliminare l'esame {esame['nome']}?"
+    )
+
+    if not conferma:
+        return
+
+    esame_eliminato = esami.pop(indice)
 
     if not salva_esami():
-        esami.insert(indice, esame)
+        esami.insert(indice, esame_eliminato)
         return
 
     aggiorna_tabella()
 
+    messagebox.showinfo(
+        "Operazione completata",
+        "Esame eliminato correttamente."
+    )
 
 # Finestra principale
 finestra = tk.Tk()
@@ -250,11 +355,23 @@ tabella.column("CFU", width=100, anchor="center")
 
 tabella.pack(pady=10, padx=20, fill="x")
 
+# Contenitore dei pulsanti
+pulsanti = ttk.Frame(finestra)
+pulsanti.pack(pady=15)
+
+# Pulsante modifica
 ttk.Button(
-    finestra,
-    text="Elimina esame selezionato",
+    pulsanti,
+    text="Modifica esame",
+    command=modifica_esame
+).grid(row=0, column=0, padx=10)
+
+# Pulsante elimina
+ttk.Button(
+    pulsanti,
+    text="Elimina esame",
     command=elimina_esame
-).pack(pady=10)
+).grid(row=0, column=1, padx=10)
 
 # Dashboard dei risultati
 dashboard = ttk.Frame(finestra)
