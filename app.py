@@ -3,8 +3,19 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from pathlib import Path
 
-FILE_ESAMI = Path(__file__).resolve().parent / "esami.json"
+# Cartella permanente dei dati su macOS
+CARTELLA_DATI = Path.home() / "Library" / "Application Support" / "MediaUniversitaria"
 
+CARTELLA_DATI.mkdir(parents=True, exist_ok=True)
+
+FILE_ESAMI = CARTELLA_DATI / "esami.json"
+
+# Importa automaticamente gli esami della versione precedente
+VECCHIO_FILE = Path(__file__).resolve().parent / "esami.json"
+
+if not FILE_ESAMI.exists() and VECCHIO_FILE.exists():
+    import shutil
+    shutil.copy2(VECCHIO_FILE, FILE_ESAMI)
 
 def carica_esami():
     if FILE_ESAMI.exists():
@@ -49,13 +60,14 @@ def aggiorna_tabella():
         totale_pesato = sum(e["voto"] * e["cfu"] for e in esami)
         media = totale_pesato / totale_cfu
         base = media * 110 / 30
-
-        risultato.config(
-            text=f"Media: {media:.2f}/30 | Base: {base:.2f}/110 | CFU: {totale_cfu}"
-        )
+        indicatore_media.config(text=f"{media:.2f}/30")
+        indicatore_cfu.config(text=str(totale_cfu))
+        indicatore_laurea.config(text=f"{base:.2f}/110")
+        
     else:
-        risultato.config(text="Nessun esame registrato")
-
+        indicatore_media.config(text="--")
+        indicatore_cfu.config(text="0")
+        indicatore_laurea.config(text="--")
 
 def aggiungi_esame():
     nome_esame = nome.get().strip()
@@ -118,14 +130,85 @@ def elimina_esame():
 # Finestra principale
 finestra = tk.Tk()
 finestra.title("Media Universitaria")
-finestra.geometry("700x550")
+
+# Colori dell'applicazione
+BLU_NOTTE = "#101827"
+BLU = "#2563EB"
+AZZURRO = "#38BDF8"
+BIANCO = "#F8FAFC"
+
+# Aspetto della finestra
+finestra.configure(bg=BLU_NOTTE)
+finestra.geometry("850x650")
+
+# Stile grafico
+stile = ttk.Style()
+stile.theme_use("clam")
+
+# Etichette
+stile.configure(
+    "TLabel",
+    background=BLU_NOTTE,
+    foreground=BIANCO,
+    font=("Helvetica", 12)
+)
+
+# Pulsanti
+stile.configure(
+    "TButton",
+    font=("Helvetica", 12, "bold"),
+    padding=12,
+    background=BLU,
+    foreground=BIANCO
+)
+
+stile.map(
+    "TButton",
+    background=[("active", "#1D4ED8")]
+)
+
+# Tabella
+stile.configure(
+    "Treeview",
+    background="#1E293B",
+    foreground=BIANCO,
+    fieldbackground="#1E293B",
+    rowheight=34,
+    font=("Helvetica", 12)
+)
+
+stile.configure(
+    "Treeview.Heading",
+    background=BLU,
+    foreground=BIANCO,
+    font=("Helvetica", 12, "bold")
+)
+
+stile.map(
+    "Treeview",
+    background=[("selected", BLU)],
+    foreground=[("selected", BIANCO)]
+)
+
+# Campi di inserimento
+stile.configure(
+    "TEntry",
+    padding=8
+)
+
+# Contenitori
+stile.configure(
+    "TFrame",
+    background=BLU_NOTTE
+)
 
 esami = carica_esami()
 
 titolo = ttk.Label(
     finestra,
-    text="Calcolatore Media Universitaria",
-    font=("Arial", 20, "bold")
+    text="MEDIA UNIVERSITARIA",
+    font=("Helvetica", 25, "bold"),
+    foreground=AZZURRO
 )
 titolo.pack(pady=15)
 
@@ -155,7 +238,7 @@ tabella = ttk.Treeview(
     finestra,
     columns=("Nome", "Voto", "CFU"),
     show="headings",
-    height=10
+    height=6
 )
 
 for colonna in ("Nome", "Voto", "CFU"):
@@ -165,7 +248,7 @@ tabella.column("Nome", width=300)
 tabella.column("Voto", width=100, anchor="center")
 tabella.column("CFU", width=100, anchor="center")
 
-tabella.pack(pady=10, padx=20, fill="both", expand=True)
+tabella.pack(pady=10, padx=20, fill="x")
 
 ttk.Button(
     finestra,
@@ -173,12 +256,35 @@ ttk.Button(
     command=elimina_esame
 ).pack(pady=10)
 
-risultato = ttk.Label(
-    finestra,
-    text="",
-    font=("Arial", 14, "bold")
-)
-risultato.pack(pady=15)
+# Dashboard dei risultati
+dashboard = ttk.Frame(finestra)
+dashboard.pack(pady=15)
+
+def crea_indicatore(titolo, colonna):
+    contenitore = ttk.Frame(dashboard)
+    contenitore.grid(row=0, column=colonna, padx=25)
+
+    ttk.Label(
+        contenitore,
+        text=titolo,
+        font=("Helvetica", 11)
+    ).pack()
+
+    valore = ttk.Label(
+        contenitore,
+        text="--",
+        font=("Helvetica", 19, "bold"),
+        foreground=AZZURRO
+    )
+    valore.pack(pady=5)
+
+    return valore
+
+indicatore_media = crea_indicatore("MEDIA", 0)
+indicatore_cfu = crea_indicatore("CFU TOTALI", 1)
+indicatore_laurea = crea_indicatore("BASE LAUREA", 2)
+
+# Compatibilità con la funzione esistente
 
 aggiorna_tabella()
 
